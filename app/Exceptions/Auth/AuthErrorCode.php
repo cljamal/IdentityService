@@ -17,6 +17,7 @@ enum AuthErrorCode: string
     case InvalidOtp = 'INVALID_OTP';
     case InvalidRefreshToken = 'INVALID_REFRESH_TOKEN';
     case NoLinkedIdentity = 'NO_LINKED_IDENTITY';
+    case OtpDeliveryFailed = 'OTP_DELIVERY_FAILED';
     case OtpThrottled = 'OTP_THROTTLED';
     case RefreshTokenReused = 'REFRESH_TOKEN_REUSED';
     case SessionNotFound = 'SESSION_NOT_FOUND';
