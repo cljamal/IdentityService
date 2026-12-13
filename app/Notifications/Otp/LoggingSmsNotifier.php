@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
  */
 final class LoggingSmsNotifier implements SmsNotifier
 {
-    public function notify(string $phone, string $message, OtpPurpose $purpose): void
+    public function notify(string $phone, string $message, OtpPurpose $purpose, string $code): void
     {
         Log::info("[sms:{$purpose->value}] {$phone}: {$message}");
     }

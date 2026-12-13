@@ -266,6 +266,6 @@ class OtpSmsTemplateTest extends TestCase
     private function expectSms(string $phone, string $pattern, OtpPurpose $purpose): void
     {
         $this->smsMock ??= $this->mock(SmsNotifier::class);
-        $this->smsMock->shouldReceive('notify')->once()->with($phone, \Mockery::pattern($pattern), $purpose);
+        $this->smsMock->shouldReceive('notify')->once()->with($phone, \Mockery::pattern($pattern), $purpose, \Mockery::pattern('/^[0-9]{4}$/'));
     }
 }
