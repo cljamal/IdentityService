@@ -14,6 +14,7 @@ use App\Notifications\Otp\EmailNotifier;
 use App\Notifications\Otp\LoggingEmailNotifier;
 use App\Notifications\Otp\LoggingSmsNotifier;
 use App\Notifications\Otp\SmsNotifier;
+use App\Notifications\Otp\UCallerSmsNotifier;
 use App\Repositories\Contracts\AuthProviderRepositoryInterface;
 use App\Repositories\Contracts\AuthSessionRepositoryInterface;
 use App\Repositories\Contracts\IdentityChangeLogRepositoryInterface;
@@ -46,7 +47,11 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->singleton(AuthStrategyResolver::class);
         $this->app->singleton(CurrentClient::class);
 
-        $this->app->bind(SmsNotifier::class, LoggingSmsNotifier::class);
+        $this->app->bind(SmsNotifier::class, fn () => match (config('otp.driver')) {
+            'ucaller' => new UCallerSmsNotifier,
+            'log' => new LoggingSmsNotifier,
+            default => throw new \InvalidArgumentException('Unknown OTP_DRIVER: '.config('otp.driver')),
+        });
         $this->app->bind(EmailNotifier::class, LoggingEmailNotifier::class);
 
         $this->app->bind(RescueContactResolver::class, function ($app) {

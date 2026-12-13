@@ -6,7 +6,7 @@ trait GeneratesVerificationCode
 {
     private function generateCode(): string
     {
-        if (app()->environment('local')) {
+        if (app()->environment('local') && config('otp.driver') === 'log') {
             return '1111';
         }
 
