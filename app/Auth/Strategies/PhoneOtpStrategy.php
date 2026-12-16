@@ -80,7 +80,7 @@ final readonly class PhoneOtpStrategy implements AuthStrategy, ChangesIdentifier
             throw new OtpThrottledException($this->otp->secondsUntilNextRequest($subject));
         }
 
-        $code = $this->generateCode();
+        $code = $this->generateCode($phone);
 
         $this->otp->put($subject, $code);
 

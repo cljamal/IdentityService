@@ -3,9 +3,11 @@
 namespace App\Listeners\Notifications;
 
 use App\Actions\Auth\RenderOtpSmsAction;
+use App\Auth\Strategies\PhoneOtpStrategy;
 use App\Events\Notifications\OtpCodeDeliveryRequested;
 use App\Notifications\Otp\EmailNotifier;
 use App\Notifications\Otp\OtpChannel;
+use App\Notifications\Otp\OtpPurpose;
 use App\Notifications\Otp\SmsNotifier;
 
 /**
@@ -23,6 +25,13 @@ final readonly class DeliverOtpCode
 
     public function handle(OtpCodeDeliveryRequested $event): void
     {
+        // Test numbers log in with 1111; a real call/SMS would only cost money.
+        if ($event->destination->channel === OtpChannel::Phone
+            && $event->purpose === OtpPurpose::Login
+            && PhoneOtpStrategy::isTestPhone($event->destination->contact)) {
+            return;
+        }
+
         match ($event->destination->channel) {
             OtpChannel::Phone => $this->sms->notify($event->destination->contact, RenderOtpSmsAction::run($event->code, $event->sms), $event->purpose, $event->code),
             OtpChannel::Email => $this->email->notify($event->destination->contact, $event->code, $event->purpose),
