@@ -25,9 +25,9 @@ final readonly class DeliverOtpCode
 
     public function handle(OtpCodeDeliveryRequested $event): void
     {
-        // Test numbers log in with 1111; a real call/SMS would only cost money.
+        // Test numbers log in and confirm deletion with 1111; a real call/SMS would only cost money.
         if ($event->destination->channel === OtpChannel::Phone
-            && $event->purpose === OtpPurpose::Login
+            && in_array($event->purpose, [OtpPurpose::Login, OtpPurpose::AccountDeletion], true)
             && PhoneOtpStrategy::isTestPhone($event->destination->contact)) {
             return;
         }

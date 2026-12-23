@@ -47,4 +47,17 @@ class AccountDeletionConfirmerTest extends TestCase
 
         $confirmer->confirm(AuthProviderName::PhoneOtp, $user, '0000', static function (): void {});
     }
+
+    public function test_test_phone_gets_1111_for_deletion(): void
+    {
+        config(['otp.test_phones' => ['998901112233']]);
+        $user = new User;
+        $user->id = 3;
+
+        $otp = new FakeOtpRepository;
+        $confirmer = new AccountDeletionConfirmer(new OtpChallenge($otp));
+
+        $confirmer->request(AuthProviderName::PhoneOtp, $user, new OtpDestination(OtpChannel::Phone, '998901112233'));
+        $this->assertSame('1111', $otp->peek('phone-otp-delete:3'));
+    }
 }
