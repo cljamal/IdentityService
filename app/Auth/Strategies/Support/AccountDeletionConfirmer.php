@@ -7,6 +7,7 @@ use App\Events\Notifications\OtpCodeIssued;
 use App\Exceptions\Auth\InvalidOtpException;
 use App\Exceptions\Auth\OtpThrottledException;
 use App\Models\User;
+use App\Notifications\Otp\OtpChannel;
 use App\Notifications\Otp\OtpDestination;
 use App\Notifications\Otp\OtpPurpose;
 use App\Notifications\Otp\SmsTemplate;
@@ -26,7 +27,8 @@ final readonly class AccountDeletionConfirmer
      */
     public function request(AuthProviderName $provider, User $user, OtpDestination $destination, ?SmsTemplate $sms = null): void
     {
-        $code = $this->challenge->request($this->subject($provider, $user));
+        $phone = $destination->channel === OtpChannel::Phone ? $destination->contact : null;
+        $code = $this->challenge->request($this->subject($provider, $user), $phone);
 
         OtpCodeIssued::dispatch($destination, $code, OtpPurpose::AccountDeletion, $sms);
     }

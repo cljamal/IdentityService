@@ -18,15 +18,17 @@ final readonly class OtpChallenge
     public function __construct(private OtpRepositoryInterface $otp) {}
 
     /**
+     * @param  string|null  $phone  test numbers from OTP_TEST_PHONES get the fixed code
+     *
      * @throws OtpThrottledException
      */
-    public function request(string $subject): string
+    public function request(string $subject, ?string $phone = null): string
     {
         if (! $this->otp->canBeRequested($subject)) {
             throw new OtpThrottledException($this->otp->secondsUntilNextRequest($subject));
         }
 
-        $code = $this->generateCode();
+        $code = $this->generateCode($phone);
         $this->otp->put($subject, $code);
 
         return $code;
